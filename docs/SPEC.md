@@ -1,6 +1,6 @@
 # Mes habitudes : spécification
 
-Version 2.0, 24 décembre 2026. Statut : **version autonome construite et testée, pas encore en ligne**.
+Version 2.0, 24 décembre 2026. Statut : **version autonome construite et testée, mise en ligne en cours**.
 
 Ce fichier est la source de vérité. Tout changement de comportement est écrit ici en même temps que dans le code. Les points marqués **(à confirmer)** sont des hypothèses, pas des décisions.
 
@@ -70,8 +70,8 @@ L'app ne peut pas envoyer de notification sans serveur. Le rappel du soir vient 
 
 - Page web installable (PWA) : HTML et JavaScript simples, sans étape de construction.
 - `regles.js` contient toutes les règles de calcul, `index.html` les écrans, `sw.js` le fonctionnement hors ligne.
-- Hébergement gratuit par GitHub Pages, depuis la branche `prod`. La branche `main` sert au développement et lance les tests.
-- Mise à jour : changer `VERSION` dans `sw.js`, puis avancer `prod`. Le téléphone prend la nouvelle version au lancement suivant ; les données ne bougent pas.
+- Hébergement gratuit par GitHub Pages, depuis la branche `habitudes` d'un dépôt existant. Cette branche est indépendante du reste du dépôt et lance les tests à chaque envoi.
+- Mise à jour : changer `VERSION` dans `sw.js`, puis mettre à jour la branche `habitudes`. Le téléphone prend la nouvelle version au lancement suivant ; les données ne bougent pas.
 
 ## 9. Les étapes
 
@@ -79,7 +79,7 @@ L'app ne peut pas envoyer de notification sans serveur. Le rappel du soir vient 
 |---|---|---|
 | 1 | Liste du jour, objectifs hebdomadaires, validation, compte, plafond, jours off, corrections, réglages | Construit et testé |
 | 2 | Version autonome : installation, hors ligne, code de départ, sauvegarde | Construit et testé |
-| 3 | Mise en ligne | Attend l'accord du propriétaire |
+| 3 | Mise en ligne | Accord donné, code envoyé, hébergement à activer |
 | 4 | Stats au mois et à l'année | Proposé |
 | 5 | Coucher | Proposé, à garder ou à retirer |
 
