@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes habitudes</title>
+<meta name="description" content="Suivi d'habitudes personnel, hors ligne, données gardées sur le téléphone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F4F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Habitudes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="icon" type="image/png" href="icones/icone-192.png">
+<style>
+@font-face{font-family:Inter;src:url(polices/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url(polices/space-grotesk.woff2) format('woff2');font-weight:300 700;font-display:swap}
+:root{color-scheme:light;--fond:#F4F4F1;--encre:#111111;--doux:#55554F;--trait:#DEDED8;--bleu:#2340E6;--bleu-pale:#E9ECFD;--bleu-nuit:#1A30B8;--rouge:#D92D20;--rouge-pale:#FEE4E2;--rouge-nuit:#8F1C13;--titre:'Space Grotesk',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font:700 34px/1.1 var(--titre);letter-spacing:-.02em;text-wrap:balance}
+h2{font:700 20px/1.2 var(--titre)}
+main{max-width:440px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 20px calc(112px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;min-height:100vh;min-height:100dvh}
+.doux{color:var(--doux)}
+.tete{display:flex;flex-direction:column;gap:4px}
+.pile{display:flex;flex-direction:column;gap:8px}
+.carte{background:#fff;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.gros{min-height:60px;border-radius:20px;background:var(--encre);color:#fff;font-size:18px;font-weight:600;padding:8px 16px;width:100%}
+.gros:disabled{background:var(--trait);color:var(--doux)}
+.lien{min-height:44px;color:var(--doux);font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:0 12px;align-self:center}
+.danger{color:var(--rouge-nuit)}
+.bandeau{background:var(--bleu-pale);color:var(--bleu-nuit);border-radius:20px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:500}
+.bandeau.alerte{background:var(--rouge-pale);color:var(--rouge-nuit)}
+.bandeau.gris{background:var(--trait);color:var(--encre)}
+.bandeau button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px;flex:none}
+/* lignes du jour */
+.ligne{min-height:64px;border-radius:20px;background:#fff;padding:10px 10px 10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;touch-action:pan-y;transition:background .15s}
+.ligne b{display:block;font-weight:600;line-height:1.3}
+.ligne small{display:block;font-size:14px;line-height:1.3}
+.ligne .b{display:flex;gap:6px;align-items:center;flex:none}
+.rond{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--fond);color:var(--doux);font-size:24px}
+.rond.ok{background:var(--bleu-pale);color:var(--bleu)}
+.oui{background:var(--bleu);color:#fff}
+.oui .rond.ok{background:#fff}
+.oui .rond.ko{background:none;color:#C9D1FA}
+.non{background:var(--rouge-pale);color:var(--rouge-nuit)}
+.non .rond.ko{background:var(--rouge);color:#fff}
+.non .rond.ok{background:#fff}
+.fige .rond:disabled{opacity:1}
+.compte{min-width:44px;text-align:center;font:700 20px/1 var(--titre)}
+.ligne.oui .rond.pm{background:#fff;color:var(--encre)}
+/* sport */
+.entre{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.seances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seance{min-height:56px;border-radius:16px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-weight:600;text-align:left}
+.seance.faite{background:var(--bleu);color:#fff}
+.seance.vide{border:2px dashed #77776F;justify-content:center}
+/* semaine */
+.nav-sem{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav-sem .rond{background:#fff;color:var(--encre)}
+.nav-sem .rond:disabled{opacity:.35}
+.grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.jour{min-height:48px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;line-height:1.25;color:var(--doux);font-weight:500}
+.jour b{font-size:15px;color:var(--encre);font-weight:600}
+.jour.auj{background:var(--fond)}
+.case{height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border:1.5px solid var(--trait);color:var(--doux)}
+.case.o{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.case.x{background:var(--rouge-pale);border-color:var(--rouge-pale);color:#B42318}
+.case.off{background:var(--trait)}
+.case.rien{border-color:transparent;background:var(--fond)}
+.eng{display:flex;flex-direction:column;gap:5px}
+.eng .entre{font-size:15px}.eng b{font-weight:600}
+.perdu{color:#B42318;font-weight:500}
+.bilan{border-radius:24px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;background:var(--bleu-pale);color:var(--bleu-nuit)}
+.bilan.rouge{background:var(--rouge-pale);color:var(--rouge-nuit)}
+.bilan strong{font:700 32px/1 var(--titre);letter-spacing:-.02em;white-space:nowrap}
+.jauge{height:10px;border-radius:5px;background:#fff;overflow:hidden}
+.jauge i{display:block;height:100%;background:currentColor;border-radius:5px}
+/* réglages */
+.reglage{min-height:64px;border-radius:20px;background:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%}
+.reglage b{display:block;font-weight:600}.reglage small{display:block;font-size:14px;color:var(--doux)}
+/* onglets */
+nav{position:fixed;inset:auto 0 0;background:#fff;z-index:2}
+nav div{max-width:440px;margin:0 auto;padding:8px 20px calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:500;color:var(--doux)}
+nav button[aria-current]{color:var(--bleu);font-weight:600}
+/* feuille du bas */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:440px;max-height:92dvh;overflow-y:auto;border-radius:28px 28px 0 0;background:#fff;color:inherit}
+dialog::backdrop{background:rgba(17,17,17,.55)}
+.feuille{padding:28px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+.feuille h2{font-size:28px;line-height:1.15;letter-spacing:-.01em}
+.choix{min-height:56px;border-radius:18px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;font-weight:600;background:var(--fond);border:2px solid var(--fond);width:100%;text-align:left}
+.choix span{font-weight:400;font-size:15px;color:var(--doux)}
+.choix[aria-pressed=true]{background:var(--bleu-pale);border-color:var(--bleu)}
+.champ{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:500}
+.champ input{height:52px;border-radius:16px;border:2px solid var(--trait);background:#fff;padding:0 14px;font-size:17px;width:100%}
+.champ input:focus{border-color:var(--bleu);outline:0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pastilles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.pastilles button{min-height:44px;border-radius:14px;background:var(--fond);font-weight:600}
+.pastilles [aria-pressed=true]{background:var(--bleu);color:#fff}
+.champ textarea{min-height:104px;border-radius:16px;border:2px solid var(--trait);background:#fff;padding:12px 14px;font:inherit;font-size:16px;font-weight:400;width:100%;resize:vertical;overflow-wrap:anywhere}
+.champ textarea:focus{border-color:var(--bleu);outline:0}
+.etapes{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:n}
+.etapes li{background:#fff;border-radius:20px;padding:14px 16px;display:flex;gap:14px;align-items:center;counter-increment:n;font-weight:500}
+.etapes li::before{content:counter(n);flex:none;width:36px;height:36px;border-radius:50%;background:var(--bleu);color:#fff;display:grid;place-items:center;font:700 18px/1 var(--titre)}
+.embleme{width:88px;height:88px;border-radius:20px;display:block}
+.erreur{color:var(--rouge-nuit);font-size:15px;font-weight:500}
+#avis{position:fixed;inset:calc(12px + env(safe-area-inset-top)) 20px auto;max-width:400px;margin:0 auto;background:var(--encre);color:#fff;border-radius:18px;padding:6px 8px 6px 16px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3;font-size:15px}
+#avis button{min-height:44px;padding:0 12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="vue"><div class="tete"><h1>Aujourd'hui</h1><p class="doux">Chargement…</p></div></main>
+<nav aria-label="Navigation"><div id="onglets"></div></nav>
+<dialog id="feuille" aria-labelledby="titre-feuille"></dialog>
+<div id="avis" role="status" hidden></div>
+
+<script src="regles.js"></script>
+<script>
+{
+const R = window.Regles;
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- petits outils ---------- */
+const el = (t, a, ...k) => {
+  const n = document.createElement(t);
+  for (const [c, v] of Object.entries(a || {})) {
+    if (v == null || v === false) continue;
+    if (c.startsWith('on')) n.addEventListener(c.slice(2), v);
+    else if (c === 'class') n.className = v;
+    else n.setAttribute(c, v === true ? '' : v);
+  }
+  n.append(...k.flat().filter((x) => x != null && x !== false));
+  return n;
+};
+const ICONES = {
+  ok: 'M5 13l5 5L19 7', ko: 'M6 6l12 12M18 6L6 18', gauche: 'M15 5l-7 7 7 7', droite: 'M9 5l7 7-7 7',
+  jour: 'M20.5 12a8.5 8.5 0 1 1-17 0 8.500 8.500 0 0 1 17 0M8.500 12.500l2.500 2.500 4.500-5.500', semaine: 'M5 20v-6M12 20V5M19 20v-10',
+  reglages: 'M4 8h9M19 8h1M4 16h1M11 16h9M18.500 8a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M10.500 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0'
+};
+const icone = (nom, e = 3, t = 22) => {
+  const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+  for (const [c, v] of Object.entries({ width: t, height: t, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': e, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(c, v);
+  p.setAttribute('d', ICONES[nom]); s.append(p); return s;
+};
+const fmt = (d, o) => R.local(d).toLocaleDateString('fr-FR', o);
+const maj = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const nomJour = (d) => maj(fmt(d, { weekday: 'long' }));
+const longue = (d) => maj(fmt(d, { weekday: 'long', day: 'numeric', month: 'long' }));
+const pl = (n, s, p) => n + ' ' + (n > 1 ? p : s);
+const euros = (n) => n.toLocaleString('fr-FR') + ' €';
+const LETTRES = ['L', 'M', 'M', 'J', 'V', 'S', 'D'], NOMS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+
+/* ---------- état et données ---------- */
+const CLE = 'mes-habitudes';
+const S = { onglet: 'jour', date: null, lun: null, corrige: null, feuille: null, docs: {}, pret: true, echec: false, ici: false, code: '', erreurCode: '' };
+let auj = R.jourLogique(new Date());
+
+function ctx() {
+  const c = { engagements: [], jours: {}, semaines: {}, config: { debut: '9999-12-31', plafonds: [] }, maintenant: new Date() };
+  for (const [id, d] of Object.entries(S.docs)) {
+    if (id === 'config') c.config = { ...c.config, ...d };
+    else if (id.startsWith('e-')) c.engagements.push({ id: id.slice(2), ...d });
+    else if (id.startsWith('j-')) c.jours[id.slice(2)] = d;
+    else if (id.startsWith('s-')) c.semaines[id.slice(2)] = d;
+  }
+  return c;
+}
+
+// Tout est gardé sur le téléphone, dans un seul enregistrement.
+function charger() {
+  let brut = null;
+  try { brut = localStorage.getItem(CLE); return brut ? JSON.parse(brut) : {}; }
+  catch (e) { try { if (brut) localStorage.setItem(CLE + '-abime', brut); } catch (x) { /* rien à faire de plus */ } return {}; }
+}
+function ecrire() { try { localStorage.setItem(CLE, JSON.stringify(S.docs)); S.echec = false; } catch (e) { S.echec = true; } }
+function sauver(id, data) { S.docs = { ...S.docs, [id]: data }; ecrire(); dessiner(); }
+const reessayer = () => { ecrire(); dessiner(); };
+
+const docJour = (d) => S.docs['j-' + d] || {};
+function majJour(d, chg) { sauver('j-' + d, { ...docJour(d), ...chg }); }
+
+let minuteur = 0;
+function avis(texte, annuler) {
+  clearTimeout(minuteur);
+  $('avis').replaceChildren(el('span', null, texte), annuler ? el('button', { type: 'button', onclick: () => { $('avis').hidden = true; annuler(); } }, 'Annuler') : '');
+  $('avis').hidden = false;
+  minuteur = setTimeout(() => { $('avis').hidden = true; }, 5000);
+}
+
+/* ---------- actions ---------- */
+function repondre(d, i, v) {
+  const avant = S.docs['j-' + d] || {}, rep = { ...(avant.rep || {}) };
+  if (rep[i.id] === v) delete rep[i.id]; else rep[i.id] = v;
+  majJour(d, { rep });
+  if (rep[i.id]) avis(i.nom + (v === 'oui' ? ' : fait' : ' : pas fait'), () => majJour(d, { rep: avant.rep || {} }));
+}
+function compter(d, i, pas) {
+  const c = docJour(d).comptes || {};
+  majJour(d, { comptes: { ...c, [i.id]: Math.min(99, Math.max(0, (c[i.id] || 0) + pas)) } });
+}
+function valider(d) {
+  majJour(d, { valideLe: new Date().toISOString(), liste: R.prevus(ctx(), d) });
+  S.corrige = null; $('avis').hidden = true; dessiner(); scrollTo(0, 0);
+}
+function aller(onglet, date) {
+  S.onglet = onglet; S.corrige = null;
+  if (onglet === 'jour') S.date = date && date !== auj ? date : null;
+  if (onglet === 'semaine' && !date) S.lun = null;
+  $('avis').hidden = true; dessiner(); scrollTo(0, 0);
+}
+
+/* ---------- écran du jour ---------- */
+function vueJour(c) {
+  const d = S.date || auj, hier = d === R.plus(auj, -1), off = R.off(c, d), clos = R.clos(c, d), essai = !!S.docs.config && !R.compteDepuis(c, d);
+  const items = R.prevus(c, d), fige = !S.pret || (clos && S.corrige !== d);
+  const v = [el('div', { class: 'tete' }, el('h1', null, d === auj ? "Aujourd'hui" : hier ? 'Hier' : nomJour(d)), el('p', { class: 'doux' }, longue(d)))];
+
+  if (d !== auj) v.push(el('div', { class: 'bandeau gris' }, el('span', null, clos ? 'Journée terminée' : 'Tu complètes un jour passé'), el('button', { type: 'button', onclick: () => aller('jour') }, "Revenir à aujourd'hui")));
+  else {
+    const oubli = [2, 1].map((n) => R.plus(auj, -n)).find((x) => R.compteDepuis(c, x) && !R.clos(c, x) && !R.off(c, x) && R.prevus(c, x).length);
+    if (oubli) v.push(el('div', { class: 'bandeau alerte' }, el('span', null, (oubli === R.plus(auj, -1) ? 'Hier' : nomJour(oubli)) + " n'est pas validé"), el('button', { type: 'button', onclick: () => aller('jour', oubli) }, 'Compléter')));
+  }
+  if (essai) v.push(el('div', { class: 'bandeau' }, "Jour d'essai : rien ne compte avant le " + fmt(c.config.debut, { weekday: 'long', day: 'numeric', month: 'long' }) + '.'));
+  if (off) v.push(el('div', { class: 'bandeau gris' }, el('span', null, 'Jour off : ' + (off.motif === 'Autre' ? off.texte : off.motif.toLowerCase()) + '. Rien ne compte.'), !clos || S.corrige === d ? el('button', { type: 'button', disabled: !S.pret, onclick: () => majJour(d, { off: null }) }, 'Annuler') : ''));
+
+  const hebdos = R.hebdos(c, R.lundi(d));
+  if (!items.length && !hebdos.length) {
+    v.push(el('div', { class: 'carte' }, el('p', null, c.engagements.length ? 'Rien de prévu ce jour-là.' : "Tu n'as pas encore d'engagement."), c.engagements.length ? '' : el('button', { type: 'button', class: 'gros', onclick: () => aller('reglages') }, 'Ajouter un engagement')));
+    return v;
+  }
+  if (items.length) v.push(el('div', { class: 'pile' + (fige ? ' fige' : '') }, items.map((i) => ligne(c, d, i, fige))));
+  for (const h of hebdos) v.push(carteHebdo(h, R.lundi(d)));
+  if (!items.length) return v;
+
+  if (clos && S.corrige !== d) {
+    const perdu = items.filter((i) => i.montant > 0 && R.etat(c, d, i) === 'non').reduce((t, i) => t + i.montant, 0);
+    const compte = R.rates(c).filter((r) => r.date === d && items.some((i) => i.id === r.id)).reduce((t, r) => t + r.compte, 0);
+    const net = off || essai ? 0 : compte;
+    v.push(el('div', { class: 'bilan' + (net ? ' rouge' : '') }, el('div', { class: 'entre' },
+      el('span', { style: 'font-weight:600' }, off ? 'Jour off' : !perdu ? 'Journée parfaite' : essai ? "Jour d'essai" : net < perdu ? 'Plafond du mois atteint' : d === auj ? "Perdu aujourd'hui" : 'Perdu ce jour-là'), el('strong', null, euros(net)))));
+    v.push(el('button', { type: 'button', class: 'lien', disabled: !S.pret, onclick: () => { S.corrige = d; dessiner(); } }, 'Corriger cette journée'));
+  } else if (clos) {
+    v.push(el('button', { type: 'button', class: 'gros', onclick: () => { S.corrige = null; dessiner(); scrollTo(0, 0); } }, 'Terminer la correction'));
+    if (!off) v.push(el('button', { type: 'button', class: 'lien', onclick: () => ouvrir({ type: 'off', date: d }) }, "J'étais malade"));
+  } else {
+    const n = off ? 0 : R.manquantes(c, d);
+    v.push(el('div', { class: 'pile' },
+      el('button', { type: 'button', class: 'gros', disabled: !S.pret || n > 0, onclick: () => valider(d) }, n ? 'Encore ' + pl(n, 'réponse', 'réponses') + ' avant de valider' : 'Valider ma journée'),
+      off ? '' : el('button', { type: 'button', class: 'lien', disabled: !S.pret, onclick: () => ouvrir({ type: 'off', date: d }) }, R.motifs(c, d).length > 1 ? 'Malade ou en voyage ?' : 'Malade ?')));
+  }
+  return v;
+}
+
+function ligne(c, d, i, fige) {
+  const e = R.etat(c, d, i), sinon = i.montant ? ', sinon ' + euros(i.montant) : '';
+  if (i.type === 'compteur') {
+    const n = (docJour(d).comptes || {})[i.id] || 0;
+    return el('div', { class: 'ligne ' + (e || '') }, el('div', null, el('b', null, i.nom), el('small', null, i.objectif + ' par jour' + (e === 'oui' ? ', fait' : e === 'non' ? ', pas atteint' : sinon))),
+      el('div', { class: 'b' },
+        el('button', { type: 'button', class: 'rond pm', 'data-k': i.id + '-', disabled: fige || !n, 'aria-label': i.nom + ' : un de moins', onclick: () => compter(d, i, -1) }, '−'),
+        el('span', { class: 'compte' }, n + '/' + i.objectif),
+        el('button', { type: 'button', class: 'rond pm', 'data-k': i.id + '+', disabled: fige, 'aria-label': i.nom + ' : un de plus', onclick: () => compter(d, i, 1) }, '+')));
+  }
+  const min = i.minutes ? i.minutes + ' min' : '', detail = e === 'oui' ? [min, 'fait'] : e === 'non' ? ['pas fait', i.montant ? euros(i.montant) : ''] : [min, i.montant ? 'sinon ' + euros(i.montant) : ''];
+  const bouton = (v, ic, l) => el('button', { type: 'button', class: 'rond ' + ic, 'data-k': i.id + v, disabled: fige, 'aria-pressed': e === v ? 'true' : 'false', 'aria-label': i.nom + ' : ' + l, onclick: () => repondre(d, i, v) }, icone(ic));
+  const n = el('div', { class: 'ligne ' + (e || '') }, el('div', null, el('b', null, i.nom), el('small', null, maj(detail.filter(Boolean).join(', ')))), el('div', { class: 'b' }, bouton('non', 'ko', 'pas fait'), bouton('oui', 'ok', 'fait')));
+  if (!fige) glisser(n, (v) => { if ((docJour(d).rep || {})[i.id] !== v) repondre(d, i, v); else n.style.transform = ''; });
+  return n;
+}
+
+// Glisser à droite = fait, à gauche = pas fait.
+function glisser(n, fin) {
+  let x0 = 0, y0 = 0, dx = 0, actif = false;
+  n.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; actif = true; }, { passive: true });
+  n.addEventListener('touchmove', (e) => {
+    if (!actif) return;
+    const x = e.touches[0].clientX - x0;
+    if (Math.abs(e.touches[0].clientY - y0) > Math.abs(x) + 8 && Math.abs(dx) < 12) { actif = false; n.style.transform = ''; return; }
+    dx = x; if (Math.abs(dx) > 12) n.style.transform = 'translateX(' + Math.max(-110, Math.min(110, dx)) + 'px)';
+  }, { passive: true });
+  const lache = () => { if (actif && Math.abs(dx) > 70) fin(dx > 0 ? 'oui' : 'non'); else n.style.transform = ''; actif = false; };
+  n.addEventListener('touchend', lache);
+  n.addEventListener('touchcancel', () => { actif = false; n.style.transform = ''; });
+}
+
+function carteHebdo(h, lun) {
+  const cases = h.seances.map((x) => el('button', { type: 'button', class: 'seance faite', disabled: !S.pret, 'aria-label': h.nom + ', ' + nomJour(x) + ' : modifier', onclick: () => ouvrirSeance(h, lun) }, nomJour(x), icone('ok')));
+  for (let k = h.seances.length; k < h.objectif; k++) cases.push(el('button', { type: 'button', class: 'seance vide', disabled: !S.pret, onclick: () => ouvrirSeance(h, lun) }, 'Noter la ' + (k + 1) + (k ? 'e' : 're')));
+  const reste = h.objectif - h.seances.length;
+  return el('section', { class: 'carte' }, el('div', { class: 'entre' }, el('h2', null, h.nom + (h.fini ? '' : ' cette semaine')), el('span', { class: 'doux', style: 'font-size:14px;flex:none' }, h.montant ? euros(h.montant) + ' la séance' : '')),
+    el('div', { class: 'seances' }, cases),
+    h.annule ? el('p', { class: 'doux', style: 'font-size:14px' }, 'Objectif annulé : 4 jours off ou plus cette semaine.') : reste <= 0 ? el('p', { class: 'doux', style: 'font-size:14px' }, 'Objectif atteint.') : '');
+}
+
+/* ---------- écran de la semaine ---------- */
+function vueSemaine(c) {
+  const ce = R.lundi(auj), lun = S.lun || ce, jours = [0, 1, 2, 3, 4, 5, 6].map((n) => R.plus(lun, n));
+  const rates = R.rates(c), sem = rates.filter((r) => jours.includes(r.date)), perdu = R.somme(sem);
+  const parJour = {}; for (const r of sem) if (!c.engagements.some((e) => e.id === r.id && e.type === 'hebdo')) parJour[r.date] = (parJour[r.date] || 0) + 1;
+  const pires = Object.entries(parJour).sort((a, b) => b[1] - a[1]);
+  const titre = pires[0] && pires[0][1] > 1 && (!pires[1] || pires[1][1] < pires[0][1]) ? nomJour(pires[0][0]) + ', jour faible' : lun === ce ? 'Cette semaine' : lun === R.plus(ce, -7) ? 'La semaine dernière' : 'Semaine du ' + fmt(lun, { day: 'numeric', month: 'short' });
+  const premiere = R.lundi(c.engagements.flatMap((e) => (e.versions || []).map((v) => v.depuis)).sort()[0] || auj);
+
+  // une ligne par engagement prévu au moins un jour, une case par jour
+  const lignes = new Map();
+  jours.forEach((d, n) => R.prevus(c, d).forEach((i) => { if (!lignes.has(i.id)) lignes.set(i.id, { nom: i.nom, cases: [] }); lignes.get(i.id).cases[n] = i; }));
+  const corps = [...lignes.entries()].map(([id, l]) => {
+    let ok = 0, sur = 0;
+    const cases = jours.map((d, n) => {
+      const i = l.cases[n]; if (!i) return el('div', { class: 'case rien' });
+      const o = R.off(c, d), e = d > auj ? null : R.etat(c, d, i), nb = i.type === 'compteur' && d <= auj ? (docJour(d).comptes || {})[id] || 0 : null;
+      if (!o && R.clos(c, d)) { sur++; if (e === 'oui') ok++; }
+      if (o && e !== 'oui') return el('div', { class: 'case off' }, o.motif[0]);
+      return el('div', { class: 'case ' + (e === 'oui' ? 'o' : e === 'non' ? 'x' : '') }, nb != null && (nb || e) ? String(nb) : e === 'non' ? '×' : '');
+    });
+    return blocEng(l.nom, sur ? ok + ' sur ' + sur : 'En cours', R.somme(sem.filter((r) => r.id === id)), cases);
+  });
+  for (const h of R.hebdos(c, lun)) corps.push(blocEng(h.nom, h.seances.length + ' sur ' + h.objectif, R.somme(sem.filter((r) => r.id === h.id)),
+    jours.map((d) => el('div', { class: 'case' + (h.seances.includes(d) ? ' o' : R.off(c, d) ? ' off' : '') }, !h.seances.includes(d) && R.off(c, d) ? R.off(c, d).motif[0] : ''))));
+
+  const mois = (lun === ce ? auj : jours[6]).slice(0, 7), max = R.plafond(c, mois), total = R.somme(rates.filter((r) => r.date.startsWith(mois)));
+  const fleche = (n, ic, l, off) => el('button', { type: 'button', class: 'rond', disabled: off, 'aria-label': l, 'data-k': ic, onclick: () => { S.lun = R.plus(lun, n) === ce ? null : R.plus(lun, n); dessiner(); } }, icone(ic, 2.5));
+  return [
+    el('div', { class: 'tete' }, el('h1', null, titre), el('div', { class: 'nav-sem' }, el('p', { class: 'doux' }, 'Du ' + fmt(lun, { day: 'numeric', month: lun.slice(5, 7) === jours[6].slice(5, 7) ? undefined : 'long' }) + ' au ' + fmt(jours[6], { day: 'numeric', month: 'long' })),
+      el('div', { style: 'display:flex;gap:8px' }, fleche(-7, 'gauche', 'Semaine précédente', lun <= premiere), fleche(7, 'droite', 'Semaine suivante', lun >= ce)))),
+    S.docs.config && jours[6] < c.config.debut ? el('div', { class: 'bandeau' }, "Semaine d'essai : rien ne compte avant le " + fmt(c.config.debut, { day: 'numeric', month: 'long' }) + '.') : '',
+    el('section', { class: 'carte' }, el('div', { class: 'grille' }, jours.map((d, n) => el('button', { type: 'button', class: 'jour' + (d === auj ? ' auj' : ''), disabled: d > auj, 'aria-label': 'Ouvrir ' + longue(d), onclick: () => aller('jour', d) }, LETTRES[n], el('b', null, String(+d.slice(8)))))), corps.length ? corps : el('p', { class: 'doux' }, 'Aucun engagement cette semaine-là.')),
+    el('section', { class: 'bilan' + (perdu ? ' rouge' : '') },
+      el('div', { class: 'entre' }, el('span', { style: 'font-weight:600' }, 'Perdu cette semaine'), el('strong', null, euros(perdu))),
+      max < Infinity ? el('div', { class: 'jauge' }, el('i', { style: 'width:' + Math.min(100, total / max * 100) + '%' })) : '',
+      el('span', { style: 'font-size:15px' }, maj(fmt(mois + '-15', { month: 'long' })) + ' : ' + euros(total) + (max < Infinity ? ' sur ' + euros(max) + ' maximum' : ''))),
+    el('p', { class: 'doux', style: 'font-size:14px;text-align:center' }, 'Touche un jour pour le voir ou le corriger.')
+  ];
+}
+function blocEng(nom, score, perdu, cases) {
+  return el('div', { class: 'eng' }, el('div', { class: 'entre' }, el('b', null, nom), el('span', { class: perdu ? 'perdu' : 'doux', style: 'flex:none' }, score + (perdu ? ', ' + euros(perdu) : ''))), el('div', { class: 'grille', 'aria-hidden': 'true' }, cases));
+}
+
+/* ---------- réglages ---------- */
+function rythme(e, v) {
+  if (e.type === 'hebdo') return v.objectif + ' fois par semaine';
+  const j = v.jours || [], q = j.length === 7 ? 'tous les jours' : j.join() === '1,2,3,4,5' ? 'du lundi au vendredi' : j.join() === '6,7' ? 'le week-end' : j.map((n) => NOMS[n - 1].slice(0, 3)).join(', ');
+  return [e.type === 'compteur' ? v.objectif + ' par jour' : v.minutes ? v.minutes + ' min' : '', q].filter(Boolean).join(', ');
+}
+function vueReglages(c) {
+  const actifs = c.engagements.map((e) => [e, R.version(e, auj)]).filter(([, v]) => v).sort((a, b) => (a[0].ordre || 0) - (b[0].ordre || 0));
+  const max = R.plafond(c, auj.slice(0, 7));
+  return [
+    el('div', { class: 'tete' }, el('h1', null, 'Réglages'), el('p', { class: 'doux' }, "Un changement s'applique à partir d'aujourd'hui.")),
+    el('div', { class: 'pile' }, el('h2', null, 'Mes engagements'), actifs.map(([e, v]) => el('button', { type: 'button', class: 'reglage', disabled: !S.pret, onclick: () => ouvrir({ type: 'eng', id: e.id, genre: e.type, nom: v.nom, minutes: String(v.minutes || ''), objectif: String(v.objectif || ''), montant: String(v.montant || 0), jours: v.jours || [1, 2, 3, 4, 5, 6, 7] }) },
+      el('span', null, el('b', null, v.nom), el('small', null, maj(rythme(e, v)))), el('span', { style: 'font-weight:600;flex:none' }, v.montant ? euros(v.montant) : 'Suivi'))),
+      el('button', { type: 'button', class: 'gros', disabled: !S.pret, onclick: () => ouvrir({ type: 'eng', id: null, genre: 'habitude', nom: '', minutes: '', objectif: '2', montant: '10', jours: [1, 2, 3, 4, 5] }) }, 'Ajouter un engagement')),
+    el('div', { class: 'pile' }, el('h2', null, 'Maximum par mois'), el('button', { type: 'button', class: 'reglage', disabled: !S.pret, onclick: () => ouvrir({ type: 'plafond', montant: max === Infinity ? '' : String(max) }) },
+      el('span', null, el('b', null, max === Infinity ? 'Pas de maximum' : euros(max)), el('small', null, 'Au-delà, les ratés ne coûtent plus rien')))),
+    el('div', { class: 'pile' }, el('h2', null, 'Mes données'),
+      el('button', { type: 'button', class: 'reglage', onclick: sauvegarder }, el('span', null, el('b', null, 'Faire une sauvegarde'), el('small', null, c.config.sauvegarde ? 'Dernière : ' + fmt(c.config.sauvegarde, { day: 'numeric', month: 'long', year: 'numeric' }) : 'Aucune pour le moment'))),
+      el('button', { type: 'button', class: 'reglage', onclick: () => ouvrir({ type: 'restaurer', code: '' }) }, el('span', null, el('b', null, 'Restaurer une sauvegarde'), el('small', null, 'Remplace les données actuelles'))),
+      el('p', { class: 'doux', style: 'font-size:14px' }, "Tes données sont seulement sur ce téléphone. Si tu supprimes l'app, elles partent avec : garde une sauvegarde.")),
+    el('p', { class: 'doux', style: 'font-size:14px' }, "Aucun argent ne bouge : l'app compte seulement ce que tu perds.")
+  ];
+}
+
+/* ---------- feuilles du bas ---------- */
+function ouvrir(f) { S.feuille = f; dessinerFeuille(); if (!$('feuille').open) $('feuille').showModal(); }
+function fermer() { S.feuille = null; if ($('feuille').open) $('feuille').close(); }
+function ouvrirSeance(h, lun) { ouvrir({ type: 'seance', id: h.id, lun, dates: h.seances }); }
+const basculer = (l, x) => (l.includes(x) ? l.filter((y) => y !== x) : [...l, x]).sort();
+
+function dessinerFeuille() {
+  const f = S.feuille, c = ctx(); if (!f) return;
+  const titre = (t) => el('h2', { id: 'titre-feuille' }, t), change = (o) => { Object.assign(f, o); dessinerFeuille(); };
+  const bas = (texte, action, ok = true) => el('div', { class: 'pile' }, f.erreur ? el('p', { class: 'erreur', role: 'alert' }, f.erreur) : '', el('button', { type: 'button', class: 'gros', disabled: !ok, onclick: action }, texte), el('button', { type: 'button', class: 'lien', onclick: fermer }, 'Fermer sans enregistrer'));
+  const champ = (cle, libelle, num) => el('label', { class: 'champ' }, libelle, (() => { const i = el('input', { id: 'champ-' + cle, type: 'text', inputmode: num ? 'numeric' : null, autocomplete: 'off', maxlength: num ? 5 : 60 }); i.value = f[cle]; i.addEventListener('input', () => { f[cle] = i.value; f.erreur = ''; const e = $('feuille').querySelector('.erreur'); if (e) e.remove(); }); return i; })());
+  let v = [];
+
+  if (f.type === 'seance') {
+    const h = R.hebdos(c, f.lun).find((x) => x.id === f.id); if (!h) return fermer();
+    const jours = [0, 1, 2, 3, 4, 5, 6].map((n) => R.plus(f.lun, n)).filter((d) => d <= auj).reverse();
+    v = [titre(h.nom + ' : quel jour ?'),
+      el('div', { class: 'pile' }, jours.map((d) => el('button', { type: 'button', class: 'choix', 'data-k': d, 'aria-pressed': String(f.dates.includes(d)), onclick: () => change({ dates: basculer(f.dates, d) }) }, d === auj ? "Aujourd'hui" : d === R.plus(auj, -1) ? 'Hier' : nomJour(d), el('span', null, fmt(d, { day: 'numeric', month: 'long' }))))),
+      bas('Enregistrer', () => { const s = S.docs['s-' + f.lun] || {}; const dates = f.dates; fermer(); sauver('s-' + f.lun, { ...s, seances: { ...(s.seances || {}), [f.id]: dates } }); if (dates.length >= h.objectif) avis(h.nom + ' : objectif atteint'); })];
+  }
+
+  if (f.type === 'off') {
+    const motifs = R.motifs(c, f.date);
+    if (!f.motif && motifs.length === 1) f.motif = motifs[0];
+    v = [titre('Pourquoi ce jour off ?'),
+      el('div', { class: 'pile' }, motifs.map((m) => el('button', { type: 'button', class: 'choix', 'data-k': m, 'aria-pressed': String(f.motif === m), onclick: () => change({ motif: m, texte: f.texte || '' }) }, m))),
+      f.motif === 'Autre' ? champ('texte', 'Précise la raison') : '',
+      el('p', { class: 'doux', style: 'font-size:15px' }, motifs.length > 1 ? 'Rien ne comptera ce jour-là. Après 20 h, seule la maladie reste possible.' : 'Après 20 h, seule la maladie reste possible.'),
+      bas('Mettre en jour off', () => { if (f.motif === 'Autre' && !f.texte.trim()) return change({ erreur: 'Écris la raison pour continuer.' }); const o = { motif: f.motif, texte: (f.texte || '').trim() }; fermer(); S.corrige = null; majJour(f.date, { off: o }); }, !!f.motif)];
+  }
+
+  if (f.type === 'plafond') v = [titre('Maximum par mois'), champ('montant', 'Montant en euros (vide = pas de maximum)', true), bas('Enregistrer', () => {
+    const n = f.montant.trim() === '' ? 0 : entier(f.montant); if (n == null) return change({ erreur: 'Écris un nombre entier.' });
+    const mois = auj.slice(0, 7), cfg = S.docs.config || { debut: auj }; fermer();
+    sauver('config', { ...cfg, plafonds: [...(cfg.plafonds || []).filter((p) => p.depuis !== mois), { depuis: mois, montant: n }] });
+  })];
+
+  if (f.type === 'restaurer') v = [titre('Restaurer'), el('p', null, 'Tes données actuelles seront remplacées par celles de la sauvegarde.'),
+    champFichier((t) => { try { remplacer(lireSauvegarde(t)); fermer(); aller('jour'); avis('Données restaurées'); } catch (e) { change({ erreur: e.message }); } }),
+    el('div', { class: 'pile' }, f.erreur ? el('p', { class: 'erreur', role: 'alert' }, f.erreur) : '', el('button', { type: 'button', class: 'lien', onclick: fermer }, 'Annuler'))];
+
+  if (f.type === 'eng' && f.supprimer) v = [titre('Supprimer « ' + f.nom + ' » ?'), el('p', null, "Il disparaît à partir d'aujourd'hui. Les jours passés restent dans ton historique."),
+    el('div', { class: 'pile' }, el('button', { type: 'button', class: 'gros', style: 'background:var(--rouge)', onclick: () => { const id = f.id; fermer(); versionner(id, { supprime: true }); } }, 'Supprimer'), el('button', { type: 'button', class: 'lien', onclick: () => change({ supprimer: false }) }, 'Garder'))];
+  else if (f.type === 'eng') {
+    const genres = [['habitude', 'Une fois par jour'], ['compteur', 'Plusieurs fois par jour'], ['hebdo', 'Plusieurs fois par semaine']];
+    v = [titre(f.id ? 'Modifier' : 'Nouvel engagement'),
+      f.id ? '' : el('div', { class: 'pile' }, genres.map(([g, l]) => el('button', { type: 'button', class: 'choix', 'data-k': g, 'aria-pressed': String(f.genre === g), onclick: () => change({ genre: g }) }, l))),
+      champ('nom', 'Nom'),
+      el('div', { class: 'duo' }, f.genre === 'habitude' ? champ('minutes', 'Durée en minutes', true) : champ('objectif', f.genre === 'hebdo' ? 'Fois par semaine' : 'Fois par jour', true), champ('montant', 'Montant si raté (€)', true)),
+      f.genre === 'hebdo' ? '' : el('div', { class: 'champ' }, 'Jours', el('div', { class: 'pastilles' }, LETTRES.map((l, n) => el('button', { type: 'button', 'data-k': 'p' + n, 'aria-label': NOMS[n], 'aria-pressed': String(f.jours.includes(n + 1)), onclick: () => change({ jours: basculer(f.jours, n + 1) }) }, l)))),
+      bas('Enregistrer', () => {
+        const montant = entier(f.montant || '0'), minutes = entier(f.minutes || '0'), objectif = entier(f.objectif || '0'), nom = f.nom.trim();
+        const err = !nom ? 'Donne un nom.' : montant == null ? 'Le montant doit être un nombre entier.' : f.genre === 'habitude' ? (minutes == null ? 'La durée doit être un nombre entier.' : '') : !objectif || objectif > (f.genre === 'hebdo' ? 7 : 20) ? 'Le nombre de fois doit être entre 1 et ' + (f.genre === 'hebdo' ? 7 : 20) + '.' : '';
+        if (err || (f.genre !== 'hebdo' && !f.jours.length)) return change({ erreur: err || 'Choisis au moins un jour.' });
+        const o = f.genre === 'habitude' ? { nom, montant, minutes, jours: f.jours } : f.genre === 'compteur' ? { nom, montant, objectif, jours: f.jours } : { nom, montant, objectif };
+        const id = f.id || 'x' + Date.now().toString(36), nouveau = !f.id, genre = f.genre; fermer();
+        if (nouveau && !S.docs.config) sauver('config', { debut: auj, plafonds: [] });
+        if (nouveau) sauver('e-' + id, { type: genre, ordre: Math.max(0, ...c.engagements.map((e) => e.ordre || 0)) + 1, versions: [{ depuis: auj, ...o }] }); else versionner(id, o);
+      }),
+      f.id ? el('button', { type: 'button', class: 'lien danger', onclick: () => change({ supprimer: true }) }, 'Supprimer cet engagement') : ''];
+  }
+  const k = document.activeElement && document.activeElement.dataset.k;
+  $('feuille').replaceChildren(el('div', { class: 'feuille' }, v));
+  if (k) { const n = $('feuille').querySelector('[data-k="' + CSS.escape(k) + '"]'); if (n) n.focus(); }
+}
+const entier = (s) => (/^\d{1,5}$/.test(String(s).trim()) ? +s : null);
+function versionner(id, o) {
+  const e = S.docs['e-' + id]; if (!e) return;
+  sauver('e-' + id, { ...e, versions: [...e.versions.filter((v) => v.depuis !== auj), { depuis: auj, ...o }] });
+}
+$('feuille').addEventListener('close', () => { S.feuille = null; });
+$('feuille').addEventListener('click', (e) => { if (e.target === $('feuille')) fermer(); });
+
+/* ---------- code de départ et sauvegardes ---------- */
+// Un code de départ : HAB1- puis une liste courte en base64.
+function lireCode(texte) {
+  const t = texte.replace(/\s+/g, ''), m = t.match(/HAB1-([A-Za-z0-9_-]+)/);
+  if (!m) throw new Error('Ce code n\'est pas complet. Copie tout, de « HAB1- » jusqu\'à la fin.');
+  let d;
+  try { const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')); d = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (x) => x.charCodeAt(0)))); }
+  catch (e) { throw new Error('Ce code est incomplet ou abîmé. Copie-le de nouveau en entier.'); }
+  const docs = { config: { debut: d.d > auj ? d.d : auj, plafonds: d.p ? [{ depuis: auj.slice(0, 7), montant: d.p }] : [] } };
+  d.e.forEach(([g, nom, n, montant, jours], i) => {
+    const type = { h: 'habitude', c: 'compteur', s: 'hebdo' }[g], v = { depuis: R.lundi(auj), nom, montant };
+    v[type === 'habitude' ? 'minutes' : 'objectif'] = n;
+    if (type !== 'hebdo') v.jours = [...jours].map(Number);
+    docs['e-d' + (i + 1)] = { type, ordre: i + 1, versions: [v] };
+  });
+  return verifier(docs);
+}
+// Refuse un fichier qui ne vient pas de l'app, avant de remplacer quoi que ce soit.
+function verifier(docs) {
+  const jour = /^\d{4}-\d{2}-\d{2}$/, bon = docs && typeof docs === 'object' && docs.config && jour.test(docs.config.debut) && Object.entries(docs).every(([k, v]) => v && typeof v === 'object'
+    && (k === 'config' || (k.startsWith('e-') && ['habitude', 'compteur', 'hebdo'].includes(v.type) && Array.isArray(v.versions) && v.versions.every((x) => jour.test(x.depuis))) || (/^[js]-/.test(k) && jour.test(k.slice(2)))));
+  if (!bon) throw new Error('Ce fichier n\'est pas une sauvegarde de cette app.');
+  return docs;
+}
+function lireSauvegarde(texte) {
+  let d; try { d = JSON.parse(texte); } catch (e) { throw new Error('Ce fichier n\'est pas une sauvegarde de cette app.'); }
+  return verifier(d && d.app === 'mes-habitudes' ? d.donnees : null);
+}
+function remplacer(docs) { S.docs = docs; ecrire(); S.date = S.lun = S.corrige = null; demanderPersistance(); dessiner(); }
+function champFichier(recu) {
+  return el('label', { class: 'champ' }, 'Fichier de sauvegarde (facultatif)', el('input', { type: 'file', id: 'champ-fichier', accept: '.json,application/json', style: 'padding:11px 14px;font-size:15px', onchange: async (e) => { const f = e.target.files[0]; if (f) recu(await f.text()); } }));
+}
+async function sauvegarder() {
+  const cfg = { ...S.docs.config, sauvegarde: auj }, donnees = { ...S.docs, config: cfg };
+  const f = new File([JSON.stringify({ app: 'mes-habitudes', version: 1, le: auj, donnees })], 'mes-habitudes-' + auj + '.json', { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
+    else { const u = URL.createObjectURL(f), a = el('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+    sauver('config', cfg); avis('Sauvegarde faite');
+  } catch (e) { if (e.name !== 'AbortError') avis('La sauvegarde n\'a pas pu se faire'); }
+}
+const demanderPersistance = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* facultatif */ } };
+
+const installee = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent), telephone = iphone || /Android/.test(navigator.userAgent);
+const embleme = () => el('img', { class: 'embleme', src: 'icones/icone-192.png', alt: '', width: 88, height: 88 });
+
+// Sur iPhone, l'app installée ne voit pas ce qui a été saisi dans Safari : on installe d'abord.
+function vueInstaller() {
+  return [embleme(), el('div', { class: 'tete' }, el('h1', null, "Installe l'app sur ton téléphone"), el('p', { class: 'doux' }, iphone ? 'Dans Safari, en trois gestes :' : 'Dans Chrome, en trois gestes :')),
+    el('ol', { class: 'etapes' }, (iphone ? ['Touche le bouton Partager : un carré avec une flèche vers le haut', 'Choisis « Sur l\'écran d\'accueil », puis « Ajouter »', 'Ferme Safari et ouvre l\'app avec sa nouvelle icône'] : ['Touche le menu ⋮ en haut à droite', 'Choisis « Ajouter à l\'écran d\'accueil » ou « Installer »', 'Ouvre l\'app avec sa nouvelle icône']).map((t) => el('li', null, t))),
+    el('button', { type: 'button', class: 'lien', onclick: () => { S.ici = true; dessiner(); } }, 'Utiliser sans installer')];
+}
+function vueAccueil() {
+  const zone = el('textarea', { id: 'champ-code', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: 'HAB1-…' });
+  zone.value = S.code; zone.addEventListener('input', () => { S.code = zone.value; });
+  return [embleme(), el('div', { class: 'tete' }, el('h1', null, 'Bienvenue'), el('p', { class: 'doux' }, 'Colle ton code de départ pour retrouver tes engagements.')),
+    el('div', { class: 'pile' }, el('label', { class: 'champ' }, 'Code de départ', zone), S.erreurCode ? el('p', { class: 'erreur', role: 'alert' }, S.erreurCode) : '',
+      el('button', { type: 'button', class: 'gros', onclick: () => { try { const d = lireCode(S.code); S.erreurCode = ''; remplacer(d); } catch (e) { S.erreurCode = e.message; dessiner(); } } }, 'Commencer')),
+    champFichier((t) => { try { remplacer(lireSauvegarde(t)); } catch (e) { S.erreurCode = e.message; dessiner(); } }),
+    el('button', { type: 'button', class: 'lien', onclick: () => { remplacer({ config: { debut: auj, plafonds: [] } }); aller('reglages'); } }, 'Commencer sans code')];
+}
+
+/* ---------- dessin ---------- */
+function dessiner() {
+  const c = ctx(), k = document.activeElement && document.activeElement.dataset.k;
+  const vide = !Object.keys(S.docs).length;
+  let v = vide ? (telephone && !installee() && !S.ici ? vueInstaller() : vueAccueil()) : S.onglet === 'semaine' ? vueSemaine(c) : S.onglet === 'reglages' ? vueReglages(c) : vueJour(c);
+  if (S.echec) v.splice(1, 0, el('div', { class: 'bandeau alerte' }, el('span', null, "Ton dernier changement n'est pas enregistré"), el('button', { type: 'button', onclick: reessayer }, 'Réessayer')));
+  document.querySelector('nav').hidden = vide;
+  $('vue').replaceChildren(...v.filter(Boolean));
+  if (k) { const n = $('vue').querySelector('[data-k="' + CSS.escape(k) + '"]'); if (n) n.focus({ preventScroll: true }); }
+  for (const b of $('onglets').children) if (b.dataset.o === S.onglet) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+}
+// Les onglets sont créés une seule fois : un redessin ne doit jamais avaler un appui.
+$('onglets').append(...[['jour', "Aujourd'hui"], ['semaine', 'Semaine'], ['reglages', 'Réglages']].map(([o, l]) => el('button', { type: 'button', 'data-o': o, onclick: () => aller(o) }, icone(o, 2, 24), l)));
+
+// Un redessin venu du réseau ou de l'horloge attend que le doigt soit levé.
+let presse = false, enAttente = false;
+function redessiner() { if (presse) enAttente = true; else dessiner(); }
+addEventListener('pointerdown', () => { presse = true; }, true);
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { setTimeout(() => { presse = false; if (enAttente) { enAttente = false; dessiner(); } }, 60); }, true);
+
+/* ---------- démarrage ---------- */
+function tic() { const j = R.jourLogique(new Date()); if (j !== auj) { auj = j; if (!S.feuille) redessiner(); } }
+setInterval(tic, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tic(); if (!S.feuille) redessiner(); } });
+
+// Une autre fenêtre de l'app a changé les données.
+addEventListener('storage', (e) => { if (e.key === CLE) { S.docs = charger(); redessiner(); } });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// Écran de lancement iPhone, de la couleur du logo.
+if (iphone && !installee()) {
+  const l = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height), d = devicePixelRatio || 1, t = document.createElement('canvas');
+  t.width = l * d; t.height = h * d;
+  const g = t.getContext('2d'), i = new Image();
+  i.onload = () => { g.fillStyle = '#2340E6'; g.fillRect(0, 0, t.width, t.height); const w = 128 * d; g.drawImage(i, (t.width - w) / 2, (t.height - w) / 2, w, w); document.head.append(el('link', { rel: 'apple-touch-startup-image', href: t.toDataURL('image/png') })); };
+  i.src = 'icones/icone-512.png';
+}
+
+S.docs = charger();
+dessiner();
+}
+</script>
+</body>
+</html>

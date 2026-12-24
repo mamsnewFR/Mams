@@ -1,0 +1,120 @@
+{
+ "config": {
+  "debut": "2026-12-28",
+  "plafonds": [
+   {
+    "depuis": "2026-12",
+    "montant": 100
+   }
+  ]
+ },
+ "e-lire": {
+  "type": "habitude",
+  "ordre": 1,
+  "versions": [
+   {
+    "depuis": "2026-12-21",
+    "nom": "Lire",
+    "minutes": 5,
+    "montant": 10,
+    "jours": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "e-ranger": {
+  "type": "habitude",
+  "ordre": 2,
+  "versions": [
+   {
+    "depuis": "2026-12-21",
+    "nom": "Ranger le bureau",
+    "minutes": 10,
+    "montant": 10,
+    "jours": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "e-appeler": {
+  "type": "habitude",
+  "ordre": 3,
+  "versions": [
+   {
+    "depuis": "2026-12-21",
+    "nom": "Appeler un proche",
+    "minutes": 10,
+    "montant": 10,
+    "jours": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "e-dessiner": {
+  "type": "habitude",
+  "ordre": 4,
+  "versions": [
+   {
+    "depuis": "2026-12-21",
+    "nom": "Dessiner",
+    "minutes": 5,
+    "montant": 10,
+    "jours": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   }
+  ]
+ },
+ "e-eau": {
+  "type": "compteur",
+  "ordre": 5,
+  "versions": [
+   {
+    "depuis": "2026-12-21",
+    "nom": "Verres d'eau",
+    "objectif": 2,
+    "montant": 10,
+    "jours": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   }
+  ]
+ },
+ "e-sport": {
+  "type": "hebdo",
+  "ordre": 6,
+  "versions": [
+   {
+    "depuis": "2026-12-21",
+    "nom": "Sport",
+    "objectif": 2,
+    "montant": 10
+   }
+  ]
+ }
+}
